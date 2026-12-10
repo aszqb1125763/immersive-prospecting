@@ -112,7 +112,7 @@ public class ExcavatorLogicMixin {
      */
     @Redirect(method = "tickServer", require = 0,
             at = @At(value = "INVOKE",
-                    target = "Lblusunrize/immersiveengineering/api/energy/MutableEnergyStorage;extractEnergy(II)I"))
+                    target = "Lblusunrize/immersiveengineering/api/energy/MutableEnergyStorage;extractEnergy(IZ)I"))
     private static int prospecting$energyCost(blusunrize.immersiveengineering.api.energy.MutableEnergyStorage storage,
                                               int amount, boolean simulate) {
         ExcavatorStats stats = CURRENT_STATS.get();
@@ -148,8 +148,10 @@ public class ExcavatorLogicMixin {
         }
         ItemStack stack = state.digStacks.get(bucket);
         if (!stack.isEmpty()) {
-            int target = stack.getCount() * stats.outputPerDig();
-            stack.setCount(Math.min(stack.getMaxStackSize(), target));
+            // 固定成「单次窗口产量」，不再乘 stack.getCount()：
+            // 窗口内 fillBucket 可能被多次调用，乘法会指数放大（实测 tier I 一次窗口能滚到几十个）
+            int target = Math.min(stack.getMaxStackSize(), stats.outputPerDig());
+            stack.setCount(target);
         }
     }
 

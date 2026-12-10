@@ -68,11 +68,28 @@ IV 稳定量子核心 + III×2 + 重型工程块×4 + 铁粉×2。
 IE 的 bottling_machine 使用 SizedFluidIngredient，具体流体要写 fluid 而不是 id，
 写成 id 会导致整个配方解析失败（配方消失且日志报 Parsing error）。
 
+② 主方块定位在部分结构摆放方式下失败
+
+结构原点处的方块实体与 form 的基准不一致时，masterPos 拿不到主方块偏移，
+导致 masterOf 返回 null、整个插件数值失效。改为先查缓存，未命中时按原点周边扫描并缓存。
+
+③ 耗电倍率从未生效
+
+extractEnergy 的 @Redirect target 描述符写成了 (II)I，实际字节码是 (IZ)I（int, boolean），
+注入静默失效（require=0），耗电一直按原版 4096/t 执行。已改为 (IZ)I。
+
+④ 产量放大指数膨胀
+
+fillBucket 注入原来用 stack.getCount() * outputPerDig，窗口内重复调用会把数量越乘越大
+（实测 I 级一个窗口滚到 188 个）。改为每次固定成单次窗口产量。
+
 ### ✅ 兼容性
 
 - Minecraft 1.21.1 / NeoForge 21.1+
 - Immersive Engineering 12.4.2+
 - 专用服务器实测：10/10 配方加载，自检 ALL PASS，日志零 ERROR
+- 挖矿速率实测：无插件 2 个 / I 级 10 个 / IV 级 80 个（每阶段 240 tick）；
+  耗电 4096 / 6144 / 49152 Flux/t；IV 级容量 768,000；断供后停机
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
