@@ -1,0 +1,15 @@
+{
+  "type": "immersiveengineering:bottling_machine",
+  "fluid": {
+    "amount": 500,
+    "fluid": "immersiveengineering:redstone_acid"
+  },
+  "input": {
+    "item": "immersiveprospecting:servo_drive"
+  },
+  "results": [
+    {
+      "id": "immersiveprospecting:flux_matrix"
+    }
+  ]
+}

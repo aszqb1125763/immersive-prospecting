@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HFH",
+    "DUD",
+    "HDH"
+  ],
+  "key": {
+    "H": {
+      "item": "immersiveengineering:heavy_engineering"
+    },
+    "F": {
+      "item": "immersiveprospecting:flux_matrix"
+    },
+    "D": {
+      "tag": "c:dusts/steel"
+    },
+    "U": {
+      "item": "immersiveprospecting:output_upgrade_2"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "immersiveprospecting:output_upgrade_3"
+  }
+}

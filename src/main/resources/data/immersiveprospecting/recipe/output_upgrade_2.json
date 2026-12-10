@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "WUW",
+    "SCS"
+  ],
+  "key": {
+    "S": {
+      "item": "immersiveengineering:plate_steel"
+    },
+    "C": {
+      "item": "immersiveengineering:component_steel"
+    },
+    "W": {
+      "item": "immersiveengineering:wire_copper"
+    },
+    "U": {
+      "item": "immersiveprospecting:output_upgrade_1"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "immersiveprospecting:output_upgrade_2"
+  }
+}

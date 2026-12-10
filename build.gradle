@@ -37,6 +37,10 @@ dependencies {
     runtimeOnly files('libs/ImmersiveEngineering-1.21.1-12.4.2-194.jar')
     compileOnly files('libs/ImmersivePetroleum-1.21.1-4.5.0-39.jar')
     runtimeOnly files('libs/ImmersivePetroleum-1.21.1-4.5.0-39.jar')
+
+    // 开发环境自测需要 Immersive Mechanical（可选参考实现，非必需）
+    compileOnly files('libs/immersive_mechanical-2101.0.0-pre6-fix1.jar')
+    runtimeOnly files('libs/immersive_mechanical-2101.0.0-pre6-fix1.jar')
 }
 
 processResources {

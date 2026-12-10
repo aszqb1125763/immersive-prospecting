@@ -1,0 +1,21 @@
+{
+  "type": "immersiveengineering:arc_furnace",
+  "additives": [
+    {
+      "tag": "c:ingots/silver"
+    }
+  ],
+  "energy": 51200,
+  "input": {
+    "item": "immersiveprospecting:flux_matrix"
+  },
+  "results": [
+    {
+      "basePredicate": {
+        "item": "immersiveprospecting:quantum_core"
+      },
+      "count": 1
+    }
+  ],
+  "time": 200
+}

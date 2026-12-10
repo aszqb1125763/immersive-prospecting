@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "I I",
+    "PRP"
+  ],
+  "key": {
+    "P": {
+      "item": "immersiveengineering:plate_iron"
+    },
+    "C": {
+      "item": "immersiveprospecting:prospecting_core"
+    },
+    "I": {
+      "item": "immersiveengineering:component_iron"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "immersiveprospecting:output_upgrade_1"
+  }
+}

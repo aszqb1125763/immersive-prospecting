@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HDH",
+    "UNU",
+    "HDH"
+  ],
+  "key": {
+    "H": {
+      "item": "immersiveengineering:heavy_engineering"
+    },
+    "D": {
+      "tag": "c:dusts/iron"
+    },
+    "U": {
+      "item": "immersiveprospecting:output_upgrade_3"
+    },
+    "N": {
+      "item": "immersiveprospecting:stabilized_core"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "immersiveprospecting:output_upgrade_4"
+  }
+}

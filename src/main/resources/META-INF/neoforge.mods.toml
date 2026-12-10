@@ -29,3 +29,8 @@ type = "required"
 versionRange = "[1.21.1-12.4.0,)"
 ordering = "NONE"
 side = "BOTH"
+
+
+[[mixins]]
+config = "immersiveprospecting.mixins.json"
+

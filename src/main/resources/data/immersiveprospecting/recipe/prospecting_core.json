@@ -1,0 +1,14 @@
+{
+  "type": "immersiveengineering:metal_press",
+  "energy": 3200,
+  "input": {
+    "item": "immersiveprospecting:raw_frame"
+  },
+  "mold": "immersiveengineering:mold_plate",
+  "result": {
+    "basePredicate": {
+      "item": "immersiveprospecting:prospecting_core"
+    },
+    "count": 1
+  }
+}

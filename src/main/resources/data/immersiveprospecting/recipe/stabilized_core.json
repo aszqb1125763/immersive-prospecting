@@ -1,0 +1,15 @@
+{
+  "type": "immersiveengineering:bottling_machine",
+  "fluid": {
+    "amount": 1000,
+    "fluid": "immersiveengineering:biodiesel"
+  },
+  "input": {
+    "item": "immersiveprospecting:quantum_core"
+  },
+  "results": [
+    {
+      "id": "immersiveprospecting:stabilized_core"
+    }
+  ]
+}

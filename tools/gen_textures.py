@@ -1,83 +1,105 @@
-"""生成 Immersive Prospecting 的两个 16x16 物品图标。"""
+"""生成插件物品贴图与 GUI 贴图，风格对齐沉浸工程。
+
+沉浸工程的视觉特征（参照 IE 机器贴图）：
+- 深灰钢板 #2B2B2B / #3C3C3C
+- 橙色警示条 #DE8A30
+- 黄铜金属 #C9A24A
+- 铆钉、网格纹理
+"""
 from PIL import Image, ImageDraw
 
+OUT_ITEM = r"F:\IDEA\immersiveprospecting\src\main\resources\assets\immersiveprospecting\textures\item"
+OUT_GUI = r"F:\IDEA\immersiveprospecting\src\main\resources\assets\immersiveprospecting\textures\gui"
+
+# ---------------- 4 个插件（16x16）----------------
 SIZE = 16
-OUT = r"F:\IDEA\immersiveprospecting\src\main\resources\assets\immersiveprospecting\textures\item"
-
-STEEL = (138, 147, 153, 255)
-STEEL_HI = (196, 204, 209, 255)
-STEEL_LO = (88, 97, 102, 255)
-DARK = (52, 58, 63, 255)
-DARKER = (35, 40, 44, 255)
-WOOD = (112, 78, 45, 255)
-WOOD_HI = (140, 100, 60, 255)
+STEEL = (60, 60, 60, 255)
+STEEL_HI = (96, 96, 96, 255)
+STEEL_LO = (36, 36, 36, 255)
+RIVET = (130, 130, 130, 255)
 BRASS = (201, 162, 74, 255)
-BRASS_LO = (160, 124, 50, 255)
-SCREEN = (44, 210, 196, 255)
-SCREEN_HI = (150, 250, 240, 255)
-RED = (214, 78, 62, 255)
+BRASS_DK = (150, 116, 46, 255)
+ORANGE = (222, 138, 48, 255)
 
+TIERS = [
+    ("output_upgrade_1", (86, 196, 118, 255)),
+    ("output_upgrade_2", (92, 156, 214, 255)),
+    ("output_upgrade_3", (168, 118, 208, 255)),
+    ("output_upgrade_4", (226, 150, 62, 255)),
+]
 
-def canvas():
-    return Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+for idx, (name, glow) in enumerate(TIERS, start=1):
+    img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
 
+    # 钢板底座 + 倒角
+    d.rectangle([1, 1, 14, 14], fill=STEEL)
+    d.rectangle([1, 1, 14, 1], fill=STEEL_HI)
+    d.rectangle([1, 1, 1, 14], fill=STEEL_HI)
+    d.rectangle([1, 14, 14, 14], fill=STEEL_LO)
+    d.rectangle([14, 1, 14, 14], fill=STEEL_LO)
+    # 四个角铆钉
+    for (rx, ry) in ((2, 2), (12, 2), (2, 12), (12, 12)):
+        d.rectangle([rx, ry, rx, ry], fill=RIVET)
+    # 中央凹槽
+    d.rectangle([4, 4, 11, 11], fill=(24, 24, 24, 255))
+    d.rectangle([4, 4, 11, 4], fill=(12, 12, 12, 255))
+    # 发光齿轮/箭头（等级色）
+    d.rectangle([7, 5, 8, 7], fill=glow)
+    d.rectangle([6, 6, 9, 7], fill=glow)
+    d.rectangle([5, 7, 10, 8], fill=glow)
+    d.rectangle([6, 8, 9, 9], fill=(glow[0] // 2, glow[1] // 2, glow[2] // 2, 255))
+    d.rectangle([7, 9, 8, 10], fill=(glow[0] // 2, glow[1] // 2, glow[2] // 2, 255))
+    # 底部等级刻度（黄铜）
+    for k in range(idx):
+        d.rectangle([5 + k * 2, 12, 5 + k * 2, 12], fill=BRASS if k % 2 == 0 else BRASS_DK)
+    img.save(f"{OUT_ITEM}\\{name}.png")
 
-def box(d, x0, y0, x1, y1, color):
-    d.rectangle([x0, y0, x1, y1], fill=color)
+print("4 plugin textures done (immersive steel style)")
 
+# ---------------- GUI 贴图（256x256，内容 176x142）----------------
+W, H = 256, 256
+PANEL_W, PANEL_H = 176, 142
 
-# ---------------- core_drill ----------------
-img = canvas()
+BG = (43, 43, 43, 255)
+BG_TOP = (52, 52, 52, 255)
+BORDER_HI = (140, 140, 140, 255)
+BORDER_LO = (24, 24, 24, 255)
+SEP = (90, 90, 90, 255)
+ORANGE = (222, 138, 48, 255)
+
+img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 d = ImageDraw.Draw(img)
 
-# 机身（横置）
-box(d, 2, 2, 10, 7, STEEL)
-box(d, 2, 2, 10, 2, STEEL_HI)          # 顶部高光
-box(d, 2, 7, 10, 7, STEEL_LO)          # 底部暗边
-box(d, 2, 2, 2, 7, STEEL_HI)           # 左侧高光
-box(d, 10, 2, 10, 7, STEEL_LO)         # 右侧暗边
-# 机身铭牌 + 散热槽
-box(d, 4, 4, 7, 4, BRASS)
-box(d, 5, 5, 9, 5, DARK)
-# 手柄（向下）
-box(d, 4, 8, 7, 13, DARK)
-box(d, 4, 8, 4, 13, DARKER)
-box(d, 7, 8, 7, 13, DARKER)
-box(d, 5, 10, 6, 10, DARKER)           # 防滑纹
-box(d, 5, 12, 6, 12, DARKER)
-# 夹头
-box(d, 11, 3, 11, 6, BRASS)
-box(d, 11, 3, 11, 3, BRASS_LO)
-# 钻头（金铜，向右收尖）
-box(d, 12, 4, 13, 5, BRASS)
-box(d, 14, 4, 14, 4, BRASS_LO)
-box(d, 15, 4, 15, 4, DARKER)
-img.save(OUT + r"\core_drill.png")
+# 面板 + 双层边框
+d.rectangle([0, 0, PANEL_W - 1, PANEL_H - 1], fill=BG)
+d.rectangle([0, 0, PANEL_W - 1, PANEL_H - 1], outline=BORDER_LO)
+d.rectangle([1, 1, PANEL_W - 2, PANEL_H - 2], outline=BORDER_HI)
+# 标题带 + 橙色下划线（沉浸风格）
+d.rectangle([2, 2, PANEL_W - 3, 16], fill=BG_TOP)
+d.line([2, 17, PANEL_W - 3, 17], fill=ORANGE)
+# 分隔线
+d.line([4, 48, PANEL_W - 5, 48], fill=SEP)
+# 底部阴影
+d.rectangle([2, PANEL_H - 4, PANEL_W - 3, PANEL_H - 2], fill=(30, 30, 30, 255))
+# 四角铆钉
+for (rx, ry) in ((3, 3), (PANEL_W - 5, 3), (3, PANEL_H - 5), (PANEL_W - 5, PANEL_H - 5)):
+    d.rectangle([rx, ry, rx, ry], fill=(130, 130, 130, 255))
 
-# ---------------- vein_scanner ----------------
-img = canvas()
-d = ImageDraw.Draw(img)
 
-# 天线
-box(d, 11, 0, 11, 1, STEEL_LO)
-box(d, 11, 2, 11, 2, BRASS)
-# 机身外壳
-box(d, 3, 3, 10, 12, STEEL)
-box(d, 3, 3, 3, 12, STEEL_HI)
-box(d, 10, 3, 10, 12, STEEL_LO)
-# 屏幕凹陷
-box(d, 5, 5, 9, 10, DARK)
-# 屏幕内容
-box(d, 5, 5, 9, 9, SCREEN)
-box(d, 6, 6, 8, 6, SCREEN_HI)
-box(d, 5, 8, 9, 8, SCREEN_HI)
-# 底部指示灯
-box(d, 4, 11, 4, 11, RED)
-box(d, 9, 11, 9, 11, SCREEN)
-# 握把
-box(d, 4, 13, 9, 15, DARK)
-box(d, 4, 13, 4, 15, DARKER)
-box(d, 9, 13, 9, 15, DARKER)
-img.save(OUT + r"\vein_scanner.png")
+def inv_slot(x, y):
+    d.rectangle([x, y, x + 17, y + 17], fill=(20, 20, 20, 255))
+    d.line([x, y, x + 17, y], fill=(70, 70, 70, 255))
+    d.line([x, y, x, y + 17], fill=(70, 70, 70, 255))
+    d.line([x, y + 17, x + 17, y + 17], fill=(120, 120, 120, 255))
+    d.line([x + 17, y, x + 17, y + 17], fill=(120, 120, 120, 255))
 
-print("done")
+
+for row in range(3):
+    for col in range(9):
+        inv_slot(7 + col * 18, 61 + row * 18)
+for col in range(9):
+    inv_slot(7 + col * 18, 119)
+
+img.save(f"{OUT_GUI}\\excavator_upgrades.png")
+print("gui texture done (immersive style, 176x142 content)")

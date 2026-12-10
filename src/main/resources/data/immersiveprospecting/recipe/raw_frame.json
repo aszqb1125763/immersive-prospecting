@@ -1,0 +1,18 @@
+{
+  "type": "immersiveengineering:alloy",
+  "input0": {
+    "basePredicate": {
+      "tag": "c:ingots/iron"
+    },
+    "count": 2
+  },
+  "input1": {
+    "tag": "c:ingots/nickel"
+  },
+  "result": {
+    "basePredicate": {
+      "item": "immersiveprospecting:raw_frame"
+    },
+    "count": 2
+  }
+}
