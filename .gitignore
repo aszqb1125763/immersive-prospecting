@@ -2,6 +2,9 @@
 build/
 .gradle/
 
+# 第三方依赖 jar（IE/IP 分发物，不随仓库发布）
+libs/*.jar
+
 # 本地测试服务器
 run/
 run-*.log
