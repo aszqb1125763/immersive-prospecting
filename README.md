@@ -148,8 +148,8 @@ cd F:\IDEA\immersiveprospecting
 ## 已验证
 
 - Gradle 构建通过（JDK 21 / Gradle 8.8 / ModDevGradle 2.0.78），产物 1.1.0
-- 专用服务器加载通过：Mod List 含 Immersive Prospecting 1.1.0，`Done (0.318s)`，
-  2605 条配方无解析错误
+- 专用服务器加载通过：Mod List 含 Immersive Prospecting 1.1.0，`Done (0.258s)`，
+  2607 条配方无解析错误
 - 启动自检 ALL PASS：4 级数值 2/4/8/16 与 ×1.5/×3/×6/×12 全部匹配，
   10 个插件与流水线配方 10/10 加载
 - 客户端 GUI 与贴图尚需进游戏实测（贴图为程序生成的 16×16 像素图）
