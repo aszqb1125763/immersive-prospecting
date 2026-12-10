@@ -7,11 +7,14 @@ Immersive Engineering 1.21.1 NeoForge 的独立探矿附属模组。
 - 【依赖】 Immersive Engineering 12.4.2+
 - 【许可】 MIT
 
+【📄 完整更新日志】见仓库根目录 [CHANGELOG.md](CHANGELOG.md) / [Releases](https://github.com/aszqb1125763/immersive-prospecting/releases)
+
 ## 安装
 
-1. 把 `immersiveprospecting-1.0.0.jar` 放进 `mods/`
-2. 确保 `mods/` 里有 Immersive Engineering 12.4.2 或更新版本
-3. 启动游戏（服务端与客户端都要装，这是双向模组）
+1. 从 [Releases](https://github.com/aszqb1125763/immersive-prospecting/releases) 下载 `immersiveprospecting-1.0.0.jar`
+2. 把 jar 放进 `mods/`
+3. 确保 `mods/` 里有 Immersive Engineering 12.4.2 或更新版本
+4. 启动游戏（服务端与客户端都要装，这是双向模组）
 
 ## 两个物品
 
