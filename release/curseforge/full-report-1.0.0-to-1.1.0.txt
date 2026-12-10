@@ -1,0 +1,147 @@
+Immersive Prospecting — Full Report (First Release to 1.1.0)
+沉浸工程探矿 — 首发到 1.1.0 全报告
+Minecraft 1.21.1 / NeoForge 21.1 / Immersive Engineering 12.4.2+
+
+【版本 Version】1.0.0 (initial release, 2026-12-10) -> 1.1.0 (latest, 2026-12-11)
+
+────────────────────────────────────────
+English
+────────────────────────────────────────
+
+Version history:
+- 1.0.0 (2026-12-10) — initial release: survey tools and a map drawn on real vein geometry
+- 1.1.0 (2026-12-11) — excavator output upgrades, IE machine pipeline, numbers re-derived from IE bytecode; contains all 1.0.0 content
+
+════════════════════════════════════════
+v1.0.0 — Initial Release
+════════════════════════════════════════
+
+✨ New
+1) Handheld Core Drill — right-click a block to take a core sample. Unlike vanilla IE, the sample records every candidate vein under that point (with weights) instead of picking one at random, so readings never contradict each other.
+2) Vein Scanner — hold right-click for 2 seconds to open the ore vein map. Scan radius 512 blocks.
+3) Real vein geometry — the map draws actual IE vein circles (centre + radius + depletion), not a grid of random samples.
+4) Terrain backdrop — sampled with the vanilla map algorithm (per-pixel block colour mode + 4-level shading from height differences), 512x512 pixels at 2 blocks per pixel, nearest-neighbour upscale to keep the pixel look.
+5) Category list — veins grouped by type; expand a category to see every site, selecting one dims all other types to nothing.
+6) Yield tooltip — hovering a vein lists the actual output items with probabilities, plus distance, radius, depletion, spawn weight and coordinates.
+7) Teleport — players with OP level 2 can teleport to a selected vein's surface. Without OP, closing the map raises a coloured light beam at the vein for 60 seconds instead.
+8) Vein opacity slider — adjustable blend strength under the map, remembered between openings.
+
+⚡ Performance
+1) The vein layer is rasterised once into a world-aligned texture. Panning only changes the blit offset and zooming only changes the blit size — neither triggers a redraw. Only selection / opacity / search changes cause a rebuild, so hundreds of veins no longer cost frame time.
+2) The backdrop samples only already-loaded chunks (getChunkNow, never blocking), so a scan cannot stall the server by generating thousands of chunks.
+
+🔧 Hardening
+1) Teleport is server-authoritative: the client only sends the vein centre, the server checks hasPermissions(2) and re-validates the vein within 64 blocks before moving the player.
+2) Both runtime textures are released in removed(); closing the map reclaims VRAM.
+3) Client-only classes are registered under Dist.CLIENT only; dedicated servers get a no-op handler, so there is no classloading crash.
+
+════════════════════════════════════════
+v1.1.0 — Excavator Output Upgrades & IE Machine Pipeline
+════════════════════════════════════════
+
+✨ New
+1) Four output upgrade tiers for the Bucket Wheel Excavator. Right-click the excavator with an empty hand to open the panel; the machine has one slot, no component unlock, one tier at a time.
+2) Numbers re-derived from IE 12.4.2 bytecode: vanilla turns 1 degree per tick and processes one bucket per 45-degree window, i.e. 1 item / 45 ticks = about 0.44/s; it consumes 4096 Flux per tick and stores 64,000. The tiers produce 2 / 4 / 8 / 16 items per window at x1.5 / x3 / x6 / x12 energy: 6,144 / 12,288 / 24,576 / 49,152 Flux per tick, with 96k / 192k / 384k / 768k capacity. Unit energy is 25% lower than vanilla for every tier.
+3) Six pipeline intermediates: Raw Frame, Prospecting Core, Servo Drive, Flux Matrix, Quantum Core, Stabilized Core.
+4) Ten recipes covering 12 IE machines: Alloy Smelter, Arc Furnace, Blast Furnace, Coke Oven, Crusher, Metal Press, Assembler, Mixer, Refinery, Bottling Machine, Fermenter, Squeezer.
+   - Alloy Smelter -> Raw Frame (2 iron + 1 nickel -> 2)
+   - Metal Press (plate mold) -> Prospecting Core
+   - Metal Press (gear mold) -> Servo Drive (2 steel ingots)
+   - Mixer -> Redstone Acid (water + redstone); Bottling Machine -> Flux Matrix
+   - Arc Furnace -> Quantum Core (flux matrix + silver additive)
+   - Squeezer / Fermenter / Refinery -> Biodiesel; Bottling Machine -> Stabilized Core
+   - Crusher -> steel dust / iron dust
+   - Assembler: I = core + 4 iron plates + 2 iron components + redstone; II = servo + I + 4 steel plates + 2 steel components + 2 copper wires; III = flux matrix + II + 4 heavy engineering blocks + 3 steel dust; IV = stabilized core + 2x III + 4 heavy engineering blocks + 2 iron dust
+5) Startup self-test: verifies the four tier values and all ten recipes on server start.
+
+🔧 Fixes
+1) Bottling Machine recipes: the fluid must be written in the "fluid" field (SizedFluidIngredient). Writing "id" made the whole recipe fail to parse and disappear.
+2) Master block lookup could fail when the structure origin dummy differs from the placement baseline; it now falls back to a cached scan around the origin.
+3) The energy multiplier was never applied: the extractEnergy @Redirect descriptor was written as (II)I while the bytecode is (IZ)I, so the redirect silently matched nothing and the machine always consumed the vanilla 4096/t. Fixed.
+4) Output scaling multiplied stack.getCount(), which compounded inside a window (tier I reached 188 items). It now sets the fixed per-window amount.
+
+════════════════════════════════════════
+Compatibility & Tested
+════════════════════════════════════════
+
+✅ Compatibility
+- Minecraft 1.21.1 / NeoForge 21.1+
+- Immersive Engineering 12.4.2+ (required)
+- Coexists with other prospecting mods (independent namespace)
+- Dedicated server tested: 2607 recipes, no parse errors; self-test ALL PASS (10/10 recipes)
+- Live rate test with a real excavator and bucket wheel, 240 ticks per phase: vanilla 2 items, tier I 10, tier IV 80; 4,096 / 6,144 / 49,152 Flux per tick; tier IV capacity 768,000; cutting power stops the machine
+- Client resources load with no missing models or textures
+
+Requirements: Minecraft 1.21.1, NeoForge 21.1+, Immersive Engineering 12.4.2+
+Install on BOTH client and server.
+
+────────────────────────────────────────
+中文
+────────────────────────────────────────
+
+版本历史：
+- 1.0.0（2026-12-10）— 首发：探矿工具与真实矿脉地图
+- 1.1.0（2026-12-11）— 挖掘机产出插件、IE 机器流水线、数值按字节码重标定；包含 1.0.0 全部内容
+
+════════════════════════════════════════
+v1.0.0 — 首发版本
+════════════════════════════════════════
+
+✨ 新增
+① 手持岩芯钻井机 —— 右键方块取芯。与 IE 原版不同，样本会记录该点【全部】候选矿脉及权重，不随机抽一条，读数不会自相矛盾。
+② 矿脉扫描仪 —— 按住右键蓄力 2 秒打开矿脉分布图，扫描半径 512 格。
+③ 真实矿脉几何 —— 地图画的是 IE 真实的矿脉圆（圆心 + 半径 + 已采次数），不是随机采样拼的格子。
+④ 地形底图 —— 用原版地图算法逐像素采样（方块颜色众数 + 相邻高度差 4 级明暗），512×512 像素、每像素 2 格，最近邻放大保留像素感。
+⑤ 类别列表 —— 按矿脉种类聚合，展开可看该类每一处；选中一类时其余类型完全隐藏。
+⑥ 产出提示 —— 悬浮列出实际产出物品与概率，外加距离、半径、开采状态、生成权重、坐标。
+⑦ 传送 —— OP 等级 ≥ 2 可传送到选中矿脉地表；无 OP 时关闭地图会在矿脉处升起同色光柱，持续 60 秒。
+⑧ 矿脉不透明度滑块 —— 地图下方实时调节叠加强度，跨界面保留。
+
+⚡ 性能
+① 矿脉层一次性光栅化成与世界坐标对齐的纹理。拖拽只改绘制偏移、缩放只改绘制尺寸，均不重绘；只有选中 / 不透明度 / 搜索变化才重建，几百个矿脉不再占帧时间。
+② 底图只采样已加载区块（getChunkNow，绝不阻塞），扫描不会因生成上千区块卡死服务器。
+
+🔧 加固
+① 传送服务端权威：客户端只发矿脉中心，服务端校验 hasPermissions(2) 并回查 64 格内的矿脉后才传送。
+② 两张运行时纹理均在 removed() 中释放，关闭地图即回收显存。
+③ 客户端类只在 Dist.CLIENT 注册，专用服务器走空 handler，不会类加载崩溃。
+
+════════════════════════════════════════
+v1.1.0 — 挖掘机产出插件 + IE 机器流水线
+════════════════════════════════════════
+
+✨ 新增
+① 斗轮采矿机 4 级产出插件。空手右键挖掘机打开面板，矿机自带 1 个槽，无需组件解锁，4 级只能选一个。
+② 数值按 IE 12.4.2 字节码重新实测：原版每 tick 转 1 度，每 45 度只有 5 度挖矿窗口，每个窗口处理 1 个桶、产出 1 个物品，即 1 个 / 45 tick ≈ 0.44 个/秒；每 tick 耗电 4096 Flux，容量 64000。四级单次窗口产出 2 / 4 / 8 / 16 个，耗电倍率 ×1.5 / ×3 / ×6 / ×12（6144 / 12288 / 24576 / 49152 Flux/t），容量 96k / 192k / 384k / 768k。四级单位能耗统一比原版低 25%。
+③ 6 个流水线中间物：粗制机架、探矿核心、伺服驱动、通量矩阵、量子核心、稳定量子核心。
+④ 10 个配方覆盖 12 台 IE 机器：合金炉、电弧炉、高炉、焦炉、粉碎机、金属压模、装配台、搅拌机、炼油厂、灌装机、发酵罐、榨油机。
+   - 合金炉 → 粗制机架（铁锭×2 + 镍锭 → 2 个）
+   - 金属压模（铁板模具）→ 探矿核心
+   - 金属压模（齿轮模具）→ 伺服驱动（钢锭×2）
+   - 搅拌机 → 红石酸（水 + 红石粉）；灌装机 → 通量矩阵
+   - 电弧炉 → 量子核心（通量矩阵 + 银锭添加剂）
+   - 榨油机 / 发酵罐 / 炼油厂 → 生物柴油；灌装机 → 稳定量子核心
+   - 粉碎机 → 钢粉 / 铁粉
+   - 装配台：I = 探矿核心 + 铁板×4 + 铁构件×2 + 红石；II = 伺服驱动 + I + 钢板×4 + 钢构件×2 + 铜线×2；III = 通量矩阵 + II + 重型工程块×4 + 钢粉×3；IV = 稳定量子核心 + III×2 + 重型工程块×4 + 铁粉×2
+⑤ 启动自检：服务器启动时验证 4 级数值与全部 10 个配方。
+
+🔧 修复
+① 灌装机配方流体字段：IE 的 bottling_machine 使用 SizedFluidIngredient，具体流体必须写在 fluid 字段里；写成 id 会让整个配方解析失败并消失。
+② 主方块定位在部分结构摆放方式下失败（结构原点 Dummy 与放置基准不一致），现在会回退到原点周边扫描并缓存。
+③ 耗电倍率从未生效：extractEnergy 的 @Redirect 描述符写成了 (II)I，实际字节码是 (IZ)I，注入静默不匹配，机器一直按原版 4096/t 耗电。已修正。
+④ 产量放大按 stack.getCount() 乘法，窗口内重复调用会指数膨胀（I 级一度滚到 188 个）。改为固定单次窗口产量。
+
+════════════════════════════════════════
+兼容性与实测
+════════════════════════════════════════
+
+✅ 兼容性
+- Minecraft 1.21.1 / NeoForge 21.1+
+- Immersive Engineering 12.4.2+（必需前置）
+- 与其它探矿模组可共存（命名空间独立）
+- 专用服务器实测：2607 条配方，无解析错误；自检 10/10 配方 ALL PASS
+- 真实挖掘机 + 桶轮实机测试，每阶段 240 tick：无插件 2 个、I 级 10 个、IV 级 80 个；耗电 4096 / 6144 / 49152 Flux/t；IV 级容量 768,000；断供后停机
+- 客户端资源加载无缺失模型或贴图
+
+环境要求：Minecraft 1.21.1、NeoForge 21.1+、Immersive Engineering 12.4.2+
+服务端与客户端都需要安装。

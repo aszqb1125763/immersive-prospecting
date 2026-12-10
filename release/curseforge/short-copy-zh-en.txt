@@ -1,0 +1,81 @@
+【复制即用 · CurseForge / Modrinth 短版】
+
+════════════════════════════════════════
+
+Immersive Prospecting — 沉浸工程探矿
+
+给沉浸工程补上一套真正好用的探矿工具，外加斗轮采矿机的产出插件：
+手持岩芯钻井机 + 矿脉扫描仪 + 真实矿脉地图，以及必须把 IE 机器跑起来的 4 级插件流水线。
+
+━━━ 探矿 ━━━
+
+① 手持岩芯钻井机 —— 右键取芯，一次记录该点全部候选矿脉及权重（不随机抽样）
+② 矿脉扫描仪 —— 按住右键蓄力 2 秒，扫描 512 格内的矿脉
+③ 真实矿脉地图 —— IE 真实矿脉圆（圆心 + 半径 + 已采次数），支持拖拽 / 缩放 / 搜索
+④ 原版地图式底图 —— 按原版地图算法采样的像素化地形
+⑤ 类别聚合列表 —— 按矿脉种类分组，展开看每一处
+⑥ 产出提示 —— 悬浮显示具体产出物品与概率
+⑦ OP 传送 / 无 OP 光柱标记
+⑧ 矿脉不透明度滑块
+
+━━━ 挖掘机产出插件 ━━━
+
+① 4 级插件（空手右键挖掘机开面板，矿机自带 1 槽，4 级只能选一个）
+② 单次窗口产出 2 / 4 / 8 / 16 个，耗电 ×1.5 / ×3 / ×6 / ×12（6,144 / 12,288 / 24,576 / 49,152 Flux/t）
+③ 容量 96k / 192k / 384k / 768k，单位能耗比原版低 25%
+④ 流水线：合金炉 → 金属压模 → 搅拌机/灌装机（红石酸）→ 电弧炉 → 榨油机/发酵罐/炼油厂（生物柴油）→ 灌装机 → 粉碎机 → 装配台
+⑤ 覆盖 12 台 IE 机器：合金炉、电弧炉、高炉、焦炉、粉碎机、金属压模、装配台、搅拌机、炼油厂、灌装机、发酵罐、榨油机
+
+━━━ 数值基准 ━━━
+
+原版：1 个 / 45 tick ≈ 0.44 个/秒，4,096 Flux/t，容量 64,000。
+四级：0.89 / 1.78 / 3.56 / 7.11 个/秒，6,144 / 12,288 / 24,576 / 49,152 Flux/t，容量 96k / 192k / 384k / 768k。
+
+━━━ 要求 ━━━
+
+- Minecraft 1.21.1
+- NeoForge 21.1+
+- Immersive Engineering 12.4.2+（必需前置）
+- 服务端与客户端都要装
+
+━━━ 致谢 ━━━
+
+Immersive Engineering（BluSunrize，MIT）—— 矿脉数据 API
+Minecraft 原版 —— 地图颜色算法与 MapColor 调色板
+参考思路自行实现，未复制代码或资源。
+
+【许可】MIT
+
+════════════════════════════════════════
+
+【English short version】
+
+Immersive Prospecting — ore survey tools and excavator upgrades for Immersive Engineering
+
+Two handheld survey devices, a map drawn on real vein geometry, and a four-tier Bucket Wheel Excavator upgrade line built through IE machines.
+
+Survey:
+1) Handheld Core Drill — records every candidate vein under the block instead of picking one at random
+2) Vein Scanner — hold right-click for 2 seconds to survey veins within 512 blocks
+3) Real vein map — actual IE vein circles (centre, radius, depletion) with drag / zoom / search
+4) Vanilla-style terrain backdrop — sampled with the vanilla map algorithm
+5) Category list grouped by vein type, expandable per site
+6) Yield tooltip with actual output items and probabilities
+7) OP teleport, or a coloured light beam for non-OP players
+8) Vein opacity slider
+
+Excavator upgrades:
+1) Four tiers; right-click the excavator with an empty hand, one built-in slot, one tier at a time
+2) 2 / 4 / 8 / 16 items per window at x1.5 / x3 / x6 / x12 energy (6,144 / 12,288 / 24,576 / 49,152 Flux per tick)
+3) Capacity 96k / 192k / 384k / 768k; unit energy 25% cheaper than vanilla
+4) Pipeline: Alloy Smelter -> Metal Press -> Mixer/Bottling (redstone acid) -> Arc Furnace -> Squeezer/Fermenter/Refinery (biodiesel) -> Bottling -> Crusher -> Assembler
+5) Covers 12 IE machines: Alloy Smelter, Arc Furnace, Blast Furnace, Coke Oven, Crusher, Metal Press, Assembler, Mixer, Refinery, Bottling Machine, Fermenter, Squeezer
+
+Baseline: vanilla produces 1 item per 45 ticks (about 0.44/s) at 4,096 Flux per tick with 64,000 capacity.
+Tiers: 0.89 / 1.78 / 3.56 / 7.11 items per second at 6,144 / 12,288 / 24,576 / 49,152 Flux per tick.
+
+Requirements: Minecraft 1.21.1, NeoForge 21.1+, Immersive Engineering 12.4.2+. Install on both client and server.
+
+Credits: Immersive Engineering (BluSunrize, MIT) for the vein data API; vanilla Minecraft for the map colour algorithm and MapColor palette. Implemented from reference ideas, no code or assets copied.
+
+License: MIT
