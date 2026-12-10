@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " I ",
+    "PSP",
+    " R "
+  ],
+  "key": {
+    "I": {
+      "item": "immersiveengineering:drillhead_steel"
+    },
+    "P": {
+      "item": "immersiveengineering:plate_steel"
+    },
+    "S": {
+      "item": "immersiveengineering:component_steel"
+    },
+    "R": {
+      "item": "immersiveengineering:stick_steel"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "immersiveprospecting:core_drill"
+  }
+}

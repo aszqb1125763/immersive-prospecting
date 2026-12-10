@@ -1,0 +1,18 @@
+# 构建产物
+build/
+.gradle/
+
+# 本地测试服务器
+run/
+run-*.log
+build.log
+
+# 反编译参考源码（体积大，且版权归 Mojang）
+tools/mcsrc/
+
+# 预览图与临时文件
+tools/preview_*.png
+
+# IDE
+.idea/
+*.iml

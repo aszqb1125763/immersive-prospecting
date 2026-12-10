@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " C ",
+    "PSP",
+    " R "
+  ],
+  "key": {
+    "C": {
+      "item": "immersiveengineering:component_electronic"
+    },
+    "P": {
+      "item": "immersiveengineering:plate_steel"
+    },
+    "S": {
+      "item": "immersiveengineering:survey_tools"
+    },
+    "R": {
+      "item": "immersiveengineering:stick_steel"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "immersiveprospecting:vein_scanner"
+  }
+}
