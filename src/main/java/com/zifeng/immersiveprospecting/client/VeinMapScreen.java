@@ -2,7 +2,9 @@ package com.zifeng.immersiveprospecting.client;
 
 import blusunrize.immersiveengineering.api.crafting.StackWithChance;
 import blusunrize.immersiveengineering.api.excavator.MineralMix;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.zifeng.immersiveprospecting.ImmersiveProspectingMod;
 import com.zifeng.immersiveprospecting.ProspectResponsePayload;
 import com.zifeng.immersiveprospecting.TeleportRequestPayload;
@@ -75,6 +77,21 @@ public class VeinMapScreen extends Screen {
     private static final float MIN_ZOOM = 0.02f;
     private static final float MAX_ZOOM = 8f;
 
+    // ---------------------------------------------------------------- 界面贴图（全部 4x 超采样，边缘抗锯齿）
+    private static final ResourceLocation TEX_CIRCLE =
+            ResourceLocation.fromNamespaceAndPath(ImmersiveProspectingMod.MODID, "textures/gui/vein_circle.png");
+    private static final ResourceLocation TEX_BUTTON =
+            ResourceLocation.fromNamespaceAndPath(ImmersiveProspectingMod.MODID, "textures/gui/vein_button.png");
+    private static final ResourceLocation TEX_PANEL =
+            ResourceLocation.fromNamespaceAndPath(ImmersiveProspectingMod.MODID, "textures/gui/vein_panel.png");
+    private static final ResourceLocation TEX_SLIDER =
+            ResourceLocation.fromNamespaceAndPath(ImmersiveProspectingMod.MODID, "textures/gui/vein_slider.png");
+    private static final ResourceLocation TEX_BUTTON_WIDE =
+            ResourceLocation.fromNamespaceAndPath(ImmersiveProspectingMod.MODID, "textures/gui/vein_button_wide.png");
+    /** 矿脉圆贴图（256x256 抗锯齿白圆），采样时按矿石颜色 tint */
+    private static NativeImage circleImage;
+    private static boolean circleImageTried;
+
     private final ProspectResponsePayload data;
     private final List<VeinEntry> sorted;
     private final List<VeinGroup> groups;
@@ -124,7 +141,6 @@ public class VeinMapScreen extends Screen {
     // 上次重绘矿脉层时的状态，用来判断是否需要重绘（视图状态不算在内）
     private VeinEntry dirtySelected;
     private String dirtyFilter = "\u0001";
-    private float dirtyAlpha = -1f;
 
     private int listScroll;
 
@@ -203,6 +219,150 @@ public class VeinMapScreen extends Screen {
         addRenderableWidget(searchBox);
 
         ensureMapTexture();
+        smoothGuiTextures();
+    }
+
+    /** 界面贴图全部开启线性过滤，缩小/放大时边缘才是平滑的 */
+    private static void smoothGuiTextures() {
+        var textures = Minecraft.getInstance().getTextureManager();
+        for (ResourceLocation id : new ResourceLocation[]{TEX_CIRCLE, TEX_BUTTON, TEX_PANEL, TEX_SLIDER}) {
+            try {
+                textures.getTexture(id).setFilter(true, false);
+            } catch (Throwable ignored) {
+                // 贴图还没加载时忽略，下一帧走默认过滤
+            }
+        }
+    }
+
+    /**
+     * 画一张「直通 alpha」贴图（面板圆角/按钮/滑块/地形底图）。
+     *
+     * 不能直接用 {@code g.blit}：它走 position_tex 管线，本身不开关混合，而
+     * {@code g.flush()} 收尾时 RenderType 会 clearRenderState() 把 BLEND 关掉。
+     * 于是「先 fill/drawString、再 blit」的顺序里，blit 全部变成<b>不透明覆盖</b>——
+     * 贴图自带的 alpha 被无视（半透明圆变成压暗的实心色块），
+     * {@code setColor} 的 alpha 也被无视（不透明度滑块怎么拖都没反应）。
+     * 所有需要透明的贴图都必须走这里。
+     */
+    private static void blitAlpha(GuiGraphics g, ResourceLocation texture, int x, int y, int w, int h,
+                                  float u, float v, int uw, int uh) {
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        g.blit(texture, x, y, w, h, u, v, uw, uh, 256, 256);
+        RenderSystem.disableBlend();
+    }
+
+    /** 用 48x48 面板贴图的九宫格平铺出任意尺寸的圆角面板（抗锯齿边缘） */
+    private static void blitPanelFrame(GuiGraphics g, int x, int y, int w, int h) {
+        int b = 8;
+        if (w < 2 * b || h < 2 * b) {
+            g.fill(x, y, x + w, y + h, C_PANEL_BG);
+            return;
+        }
+        // 中心纯色底（矩形，无锯齿问题）
+        g.fill(x + b, y + b, x + w - b, y + h - b, C_PANEL_BG);
+        // 四个圆角
+        blitAlpha(g, TEX_PANEL, x, y, b, b, 0, 0, b, b);
+        blitAlpha(g, TEX_PANEL, x + w - b, y, b, b, 40, 0, b, b);
+        blitAlpha(g, TEX_PANEL, x, y + h - b, b, b, 0, 40, b, b);
+        blitAlpha(g, TEX_PANEL, x + w - b, y + h - b, b, b, 40, 40, b, b);
+        // 四条边：1px 列/行平铺
+        for (int i = 0; i < w - 2 * b; i++) {
+            blitAlpha(g, TEX_PANEL, x + b + i, y, 1, b, b, 0, 1, b);
+            blitAlpha(g, TEX_PANEL, x + b + i, y + h - b, 1, b, b, 40, 1, b);
+        }
+        for (int i = 0; i < h - 2 * b; i++) {
+            blitAlpha(g, TEX_PANEL, x, y + b + i, b, 1, 0, b, b, 1);
+            blitAlpha(g, TEX_PANEL, x + w - b, y + b + i, b, 1, 40, b, b, 1);
+        }
+    }
+
+    /** 读取 256x256 的抗锯齿圆贴图，失败返回 null（回退到内存光栅化） */
+    private static NativeImage circleImage() {
+        if (circleImage != null || circleImageTried) {
+            return circleImage;
+        }
+        circleImageTried = true;
+        try {
+            var optional = Minecraft.getInstance().getResourceManager().getResource(TEX_CIRCLE);
+            if (optional.isPresent()) {
+                try (var stream = optional.get().open()) {
+                    circleImage = NativeImage.read(stream);
+                }
+            }
+        } catch (Exception ignored) {
+            circleImage = null;
+        }
+        return circleImage;
+    }
+
+    private static int bilinearAlpha(NativeImage image, float u, float v) {
+        int w = image.getWidth();
+        int h = image.getHeight();
+        int x0 = (int) Math.floor(u);
+        int y0 = (int) Math.floor(v);
+        float fx = u - x0;
+        float fy = v - y0;
+        int x1 = Math.min(w - 1, x0 + 1);
+        int y1 = Math.min(h - 1, y0 + 1);
+        x0 = Math.max(0, Math.min(w - 1, x0));
+        y0 = Math.max(0, Math.min(h - 1, y0));
+        int a00 = (image.getPixelRGBA(x0, y0) >>> 24) & 0xFF;
+        int a10 = (image.getPixelRGBA(x1, y0) >>> 24) & 0xFF;
+        int a01 = (image.getPixelRGBA(x0, y1) >>> 24) & 0xFF;
+        int a11 = (image.getPixelRGBA(x1, y1) >>> 24) & 0xFF;
+        float a0 = a00 + (a10 - a00) * fx;
+        float a1 = a01 + (a11 - a01) * fx;
+        return Math.round(a0 + (a1 - a0) * fy);
+    }
+
+    /**
+     * 用抗锯齿圆贴图往矿脉层缓冲里盖一个圆：边缘用贴图 alpha 做覆盖率，
+     * 描边取外圈（radius 到 outer 之间），中心是半透明填充。
+     */
+    private static void stampCircle(int[] buffer, int w, int h, float cx, float cz, float radius,
+                                    int fill, int stroke, boolean withOutline) {
+        NativeImage image = circleImage();
+        if (image == null) {
+            rasterizeCircle(buffer, w, h, cx, cz, radius, fill, stroke, withOutline);
+            return;
+        }
+        float outer = withOutline ? radius + 1.4f : radius;
+        if (outer < 0.5f) {
+            return;
+        }
+        float strokeStart = withOutline ? radius / outer : 1.0f;
+        int x0 = (int) Math.max(0, Math.floor(cx - outer));
+        int x1 = (int) Math.min(w, Math.ceil(cx + outer));
+        int y0 = (int) Math.max(0, Math.floor(cz - outer));
+        int y1 = (int) Math.min(h, Math.ceil(cz + outer));
+        int imgW = image.getWidth();
+        int imgH = image.getHeight();
+        for (int y = y0; y < y1; y++) {
+            float dy = (y + 0.5f - cz) / outer;
+            int row = y * w;
+            for (int x = x0; x < x1; x++) {
+                float dx = (x + 0.5f - cx) / outer;
+                float dist2 = dx * dx + dy * dy;
+                if (dist2 > 1.0f) {
+                    continue;
+                }
+                float u = (dx * 0.5f + 0.5f) * (imgW - 1);
+                float v = (dy * 0.5f + 0.5f) * (imgH - 1);
+                int coverage = bilinearAlpha(image, u, v);
+                if (coverage <= 0) {
+                    continue;
+                }
+                boolean isStroke = withOutline && Math.sqrt(dist2) > strokeStart;
+                int color = isStroke ? stroke : fill;
+                int alpha = (color >>> 24) & 0xFF;
+                if (alpha <= 0) {
+                    continue;
+                }
+                int a = (alpha * coverage) / 255;
+                blendPixel(buffer, row + x, (a << 24) | (color & 0xFFFFFF));
+            }
+        }
     }
 
     /** 把服务端采样的 MapColor 打包值转成 128×128 纹理，最近邻采样保留原版地图的像素观感 */
@@ -303,8 +463,8 @@ public class VeinMapScreen extends Screen {
             hovered = pickAt(mouseX, mouseY);
         }
 
-        // L3 矿脉层：世界对齐的封装纹理，拖拽/缩放不重绘
-        blitWorldTexture(g, veinTextureId);
+        // L3 矿脉层：预乘 alpha 纹理 + 图层 alpha，滑块每帧生效，不依赖纹理重绘/上传
+        blitVeinLayer(g);
         // 悬浮描边不进缓存（每帧最多一个圆，开销可忽略）
         if (hovered != null) {
             drawCircleOutline(g, screenXOf(hovered.x()), screenZOf(hovered.z()),
@@ -329,13 +489,12 @@ public class VeinMapScreen extends Screen {
         g.fill(mapX + 1, mapY + mapH - 1, mapX + mapW - 1, mapY + mapH, 0xFF2A333B);
     }
 
-    /** 视图/选中/过滤/透明度任一变化 → 矿脉层需要重绘；平移缩放不触发 */
+    /** 视图/选中/过滤任一变化 → 矿脉层需要重绘；平移/缩放/透明度不触发 */
     private void checkVeinDirty() {
-        if (selected != dirtySelected || !filter.equals(dirtyFilter) || veinAlpha != dirtyAlpha) {
+        if (selected != dirtySelected || !filter.equals(dirtyFilter)) {
             veinDirty = true;
             dirtySelected = selected;
             dirtyFilter = filter;
-            dirtyAlpha = veinAlpha;
         }
     }
 
@@ -345,7 +504,7 @@ public class VeinMapScreen extends Screen {
      * 把全部矿脉一次性光栅化到一张<b>与世界坐标对齐</b>的纹理里（512×512 像素覆盖 1024 格）。
      *
      * 这是性能关键：纹理不随视口变化。拖拽只改 blit 偏移、缩放只改 blit 尺寸，都不触发重绘；
-     * 只有选中 / 不透明度 / 搜索过滤变化才重画一次。
+     * 只有选中 / 搜索过滤变化才重画一次（不透明度在绘制时乘，不用重绘）。
      */
     private void rebuildVeinLayer() {
         if (!data.hasMap()) {
@@ -387,18 +546,20 @@ public class VeinMapScreen extends Screen {
             int fillAlpha;
             int outlineAlpha;
             if (isSameType) {
-                // 同类型：固定 30%，不乘滑块
+                // 同类型：层内固定 30%，整层不透明度由滑块统一乘
                 fillAlpha = Math.round(255 * 0.30f);
                 outlineAlpha = Math.round(255 * 0.30f * 1.3f);
             } else {
-                fillAlpha = (int) (((base >>> 24) & 0xFF) * veinAlpha * alphaMul);
-                outlineAlpha = (int) Math.min(255, ((outline >>> 24) & 0xFF) * veinAlpha * alphaMul * 1.35f);
+                // 层内 alpha 不含滑块：先在圆之间正常叠加，最后整层统一乘 veinAlpha
+                // 这样 10% 就是 PS 图层不透明度 10%，不会因为几百个圆层层叠加而变黑
+                fillAlpha = (int) (((base >>> 24) & 0xFF) * alphaMul);
+                outlineAlpha = (int) Math.min(255, ((outline >>> 24) & 0xFF) * alphaMul * 1.35f);
             }
             int fill = (fillAlpha << 24) | (base & 0xFFFFFF);
             int stroke = (outlineAlpha << 24) | (outline & 0xFFFFFF);
 
             if (selected != null && selected.sameVein(vein)) {
-                rasterizeCircle(buffer, pixels, pixels, cx, cz, radius, fill, 0xFFFFD700, true);
+                stampCircle(buffer, pixels, pixels, cx, cz, radius, fill, 0xFFFFD700, true);
             } else if (radius < 1f) {
                 int ix = (int) cx;
                 int iy = (int) cz;
@@ -406,7 +567,7 @@ public class VeinMapScreen extends Screen {
                     blendPixel(buffer, iy * pixels + ix, 0xFF000000 | (base & 0xFFFFFF));
                 }
             } else {
-                rasterizeCircle(buffer, pixels, pixels, cx, cz, radius, fill, stroke, radius >= 1.5f);
+                stampCircle(buffer, pixels, pixels, cx, cz, radius, fill, stroke, radius >= 1.5f);
             }
         }
 
@@ -424,7 +585,8 @@ public class VeinMapScreen extends Screen {
                 veinTextureId = ResourceLocation.fromNamespaceAndPath(
                         ImmersiveProspectingMod.MODID, "prospect_veins");
                 Minecraft.getInstance().getTextureManager().register(veinTextureId, veinTexture);
-                veinTexture.setFilter(false, false);
+                // 线性过滤：矿脉层会按缩放放大到屏幕，最近邻会让抗锯齿圆重新出现锯齿
+                veinTexture.setFilter(true, false);
                 veinTexW = w;
                 veinTexH = h;
             }
@@ -434,6 +596,8 @@ public class VeinMapScreen extends Screen {
                 for (int x = 0; x < w; x++) {
                     int c = buffer[row + x];
                     int a = (c >>> 24) & 0xFF;
+                    // 缓冲是预乘 alpha（见 blendPixel），原样写入；整层不透明度在
+                    // blitVeinLayer 里用顶点颜色 alpha 乘，滑块不需要重绘纹理。
                     // NativeImage 按 ABGR 打包写入
                     int r = (c >> 16) & 0xFF;
                     int g = (c >> 8) & 0xFF;
@@ -487,7 +651,12 @@ public class VeinMapScreen extends Screen {
         }
     }
 
-    /** 源 alpha 混合到目标像素 */
+    /**
+     * 源 alpha 混合到目标像素，<b>预乘 alpha</b> 语义：
+     * {@code rgb += src·a}、{@code a += srcA·(1−dstA)}（目标初始为全透明黑，正好是预乘结果）。
+     * 因此贴图要用 ONE / ONE_MINUS_SRC_ALPHA 画（见 {@link #blitVeinLayer}），
+     * 圆之间叠加时颜色会自然收敛到不透明本色，不会几百个圆叠成黑块。
+     */
     private static void blendPixel(int[] buffer, int index, int color) {
         int alpha = color >>> 24;
         if (alpha == 0) {
@@ -519,7 +688,38 @@ public class VeinMapScreen extends Screen {
 
     /** 原版地图式底图：世界对齐纹理，一次 blit 铺满整张地图 */
     private void drawMapImage(GuiGraphics g) {
+        // 未加载区块的像素是透明的，必须开混合，否则会画成黑块
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
         blitWorldTexture(g, mapTextureId);
+        RenderSystem.disableBlend();
+    }
+
+    /**
+     * 画矿脉层。
+     *
+     * 矿脉层缓冲是<b>预乘 alpha</b>：{@link #blendPixel} 直接把 {@code src·a} 叠进目标，
+     * alpha 单独累积，所以这里用 ONE / ONE_MINUS_SRC_ALPHA：
+     * {@code out = fragRgb + (1 − fragA)·dst}。
+     *
+     * 关键：预乘纹理的「图层不透明度」必须把 <b>RGB 和 A 一起乘</b>，
+     * 即 ColorModulator = (α, α, α, α)。只乘 A（setColor(1,1,1,α)）会让
+     * {@code fragRgb} 保持本色不变，结果变成 {@code out = C + (1-α)·dst}——
+     * 越拖越透明反而越亮，正是之前「滑块不生效/发白」的原因。
+     */
+    private void blitVeinLayer(GuiGraphics g) {
+        if (veinTextureId == null) {
+            return;
+        }
+        RenderSystem.enableBlend();
+        RenderSystem.blendFuncSeparate(
+                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        g.setColor(veinAlpha, veinAlpha, veinAlpha, veinAlpha);
+        blitWorldTexture(g, veinTextureId);
+        g.setColor(1.0f, 1.0f, 1.0f, 1.0f);
+        RenderSystem.disableBlend();
+        RenderSystem.defaultBlendFunc();
     }
 
     /** 把一张世界对齐的纹理按当前视图 blit 到地图区（拖拽/缩放只影响这里的参数，纹理不动） */
@@ -741,8 +941,7 @@ public class VeinMapScreen extends Screen {
     // ------------------------------------------------------------------ 侧栏
 
     private void drawSidebar(GuiGraphics g, int mouseX, int mouseY) {
-        fillRound(g, listX - 5, listY, listW + 10, listH, R_PANEL, C_PANEL_BG);
-        strokeRound(g, listX - 5, listY, listW + 10, listH, R_PANEL, C_BORDER);
+        blitPanelFrame(g, listX - 5, listY, listW + 10, listH);
 
         g.fill(listX - 3, listY + 2, listX + listW + 3, listY + 4, C_ACCENT);
         g.drawString(font, sidebarTitle(), listX, listY + 7, C_TITLE, false);
@@ -806,19 +1005,25 @@ public class VeinMapScreen extends Screen {
 
         if (data.canTeleport()) {
             boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
-            int bg = hover ? 0xFF3A6EA5 : 0xFF24476E;
-            int border = hover ? 0xFFB0D8FF : C_ACCENT;
-            fillRound(g, x, y, w, h, R_BTN, bg);
-            strokeRound(g, x, y, w, h, R_BTN, border);
+            blitWideButton(g, x, y, w, hover ? 1 : 0);
             String label = Component.translatable("screen.immersiveprospecting.teleport").getString();
             int tw = font.width(label);
             g.drawString(font, label, x + (w - tw) / 2, y + 6, 0xFFFFFFFF, false);
         } else {
-            fillRound(g, x, y, w, h, R_BTN, 0xFF241C1C);
-            strokeRound(g, x, y, w, h, R_BTN, 0x55885555);
+            blitWideButton(g, x, y, w, 2);
             String label = Component.translatable("screen.immersiveprospecting.no_perm_beam").getString();
             int tw = font.width(label);
             g.drawString(font, label, x + (w - tw) / 2, y + 6, 0xFFB08C8C, false);
+        }
+    }
+
+    /** 动态宽度按钮：左右圆角切片 + 中间 1px 平铺（20 高） */
+    private static void blitWideButton(GuiGraphics g, int x, int y, int w, int state) {
+        int u = state * 13;
+        blitAlpha(g, TEX_BUTTON_WIDE, x, y, 6, 20, u, 0, 6, 20);
+        blitAlpha(g, TEX_BUTTON_WIDE, x + w - 6, y, 6, 20, u + 7, 0, 6, 20);
+        for (int i = 0; i < w - 12; i++) {
+            blitAlpha(g, TEX_BUTTON_WIDE, x + 6 + i, y, 1, 20, u + 6, 0, 1, 20);
         }
     }
 
@@ -883,11 +1088,8 @@ public class VeinMapScreen extends Screen {
     private void drawAllButton(GuiGraphics g, int mouseX, int mouseY) {
         boolean hover = inButton(mouseX, mouseY);
         boolean active = !filter.isEmpty() || selected != null || selectedGroup != null || !expandedGroups.isEmpty();
-        int bg = hover ? 0xFF3A6EA5 : (active ? 0xFF2A6A8A : 0xFF24476E);
-        int border = hover ? 0xFFB0D8FF : C_ACCENT;
-
-        fillRound(g, btnX, btnY, BTN_W, BTN_H, R_BTN, bg);
-        strokeRound(g, btnX, btnY, BTN_W, BTN_H, R_BTN, border);
+        int state = hover ? 1 : (active ? 0 : 2);
+        blitAlpha(g, TEX_BUTTON, btnX, btnY, BTN_W, BTN_H, state * BTN_W, 0, BTN_W, BTN_H);
 
         String label = Component.translatable("screen.immersiveprospecting.show_all").getString();
         int tw = font.width(label);
@@ -921,17 +1123,20 @@ public class VeinMapScreen extends Screen {
 
         g.drawString(font, sliderLabel(), mapX, y + 5, C_TEXT_DIM, false);
 
-        fillRound(g, trackX, trackY, trackW, trackH, 3, 0xFF23262A);
+        // 轨道 + 填充平铺（贴图 16x6 一段，抗锯齿圆角）
+        for (int i = 0; i < trackW; i += 16) {
+            blitAlpha(g, TEX_SLIDER, trackX + i, trackY, Math.min(16, trackW - i), 6, 0, 0,
+                    Math.min(16, trackW - i), 6);
+        }
         int fillW = (int) (trackW * (veinAlpha - 0.1f) / 0.9f);
-        if (fillW > 0) {
-            fillRound(g, trackX, trackY, fillW, trackH, 3, C_ACCENT);
+        for (int i = 0; i < fillW; i += 16) {
+            blitAlpha(g, TEX_SLIDER, trackX + i, trackY, Math.min(16, fillW - i), 6, 16, 0,
+                    Math.min(16, fillW - i), 6);
         }
 
         boolean hover = inSlider(mouseX, mouseY);
         int knobX = trackX + fillW;
-        int knobColor = hover || sliderDragging ? 0xFFFFFFFF : 0xFFD8E4EC;
-        fillRound(g, knobX - 4, trackY - 4, 8, trackH + 8, 3, knobColor);
-        strokeRound(g, knobX - 4, trackY - 4, 8, trackH + 8, 3, 0xCC2A6A8A);
+        blitAlpha(g, TEX_SLIDER, knobX - 4, trackY - 4, 8, 14, 32, 0, 8, 14);
 
         String percent = Math.round(veinAlpha * 100) + "%";
         g.drawString(font, percent, mapX + mapW - font.width(percent), y + 5, C_TITLE, false);
@@ -947,7 +1152,6 @@ public class VeinMapScreen extends Screen {
         int trackW = sliderTrackW();
         float t = (float) Mth.clamp((mouseX - trackX) / (double) trackW, 0.0, 1.0);
         veinAlpha = 0.1f + t * 0.9f;
-        veinDirty = true;
     }
 
     private void drawStatusBar(GuiGraphics g) {

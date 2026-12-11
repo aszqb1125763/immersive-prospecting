@@ -137,6 +137,10 @@ public class VeinScannerItem extends Item {
         ServerLevel level = player.serverLevel();
         BlockPos origin = player.blockPosition();
 
+        // 扫描半径跟随服务端视距（和地图一样按玩家视距走），限制在 64–512 格
+        int range = Math.max(64, Math.min(512, player.server.getPlayerList().getViewDistance() * 16));
+        int mapScale = Math.max(1, (int) Math.ceil(range * 2.0 / MAP_PIXELS));
+
         Collection<MineralVein> all;
         try {
             all = ExcavatorHandler.getMineralVeinList().get(level.dimension());
@@ -148,7 +152,7 @@ public class VeinScannerItem extends Item {
         for (MineralVein vein : all) {
             ColumnPos center = vein.getPos();
             double dist = Math.hypot(center.x() - (double) origin.getX(), center.z() - (double) origin.getZ());
-            if (dist > RANGE + vein.getRadius()) {
+            if (dist > range + vein.getRadius()) {
                 continue;
             }
             entries.add(new VeinEntry(
@@ -166,14 +170,14 @@ public class VeinScannerItem extends Item {
             entries = new ArrayList<>(entries.subList(0, MAX_VEINS));
         }
 
-        byte[] rawMap = sampleMapColors(level, origin.getX(), origin.getZ());
+        byte[] rawMap = sampleMapColors(level, origin.getX(), origin.getZ(), mapScale);
         byte[] packedMap = ProspectResponsePayload.compress(rawMap);
         boolean compressed = packedMap.length < rawMap.length;
         boolean canTeleport = player.hasPermissions(2);
 
         PacketDistributor.sendToPlayer(player, new ProspectResponsePayload(
-                List.copyOf(entries), origin.getX(), origin.getZ(), RANGE,
-                canTeleport, MAP_PIXELS, MAP_SCALE, compressed, packedMap));
+                List.copyOf(entries), origin.getX(), origin.getZ(), range,
+                canTeleport, MAP_PIXELS, mapScale, compressed, packedMap));
     }
 
     /** 矿脉权重；配方缺失时返回 -1 */
@@ -197,9 +201,8 @@ public class VeinScannerItem extends Item {
      *
      * 只采样已加载区块（{@code getChunkNow}，不阻塞加载），未加载像素写 0，客户端显示为底色。
      */
-    private static byte[] sampleMapColors(ServerLevel level, int centerX, int centerZ) {
+    private static byte[] sampleMapColors(ServerLevel level, int centerX, int centerZ, int scale) {
         int pixels = MAP_PIXELS;
-        int scale = MAP_SCALE;
         int half = pixels / 2 * scale;
         int minY = level.getMinBuildHeight();
         byte[] out = new byte[pixels * pixels];

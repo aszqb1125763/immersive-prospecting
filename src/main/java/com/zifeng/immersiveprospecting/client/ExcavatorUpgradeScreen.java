@@ -19,11 +19,7 @@ public class ExcavatorUpgradeScreen extends IEContainerScreen<ExcavatorUpgradeMe
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath("immersiveprospecting", "textures/gui/excavator_upgrades.png");
 
-    /** 插件槽：深色内凹 + 橙色高光（沉浸机器的升级槽调性） */
-    private static final int SLOT_FILL = 0xFF141414;
-    private static final int SLOT_DARK = 0xFF000000;
-    private static final int SLOT_LIGHT = 0xFF6E6E6E;
-    /** 空槽时的橙色提示边框 */
+    /** 空槽时的橙色提示边框（槽位本体已经画在贴图里） */
     private static final int SLOT_HINT = 0xFFDE8A30;
 
     public ExcavatorUpgradeScreen(ExcavatorUpgradeMenu menu, Inventory inventory, Component title) {
@@ -37,27 +33,20 @@ public class ExcavatorUpgradeScreen extends IEContainerScreen<ExcavatorUpgradeMe
     protected void drawBackgroundTexture(GuiGraphics graphics) {
         super.drawBackgroundTexture(graphics);
 
-        boolean empty = !this.menu.hasUpgrade();
+        // 槽位、物品栏格、边框全部在贴图里；只在空槽时叠一圈橙色提示
+        if (this.menu.hasUpgrade()) {
+            return;
+        }
         for (Slot slot : this.menu.slots) {
-            // 只画插件槽（索引 0），背包用贴图里的原版格子
             if (slot.index != 0) {
                 continue;
             }
-            int x = this.leftPos + slot.x;
-            int y = this.topPos + slot.y;
-
-            graphics.fill(x, y, x + 16, y + 16, SLOT_FILL);
-            graphics.fill(x, y, x + 16, y + 1, SLOT_DARK);
-            graphics.fill(x, y, x + 1, y + 16, SLOT_DARK);
-            graphics.fill(x, y + 15, x + 16, y + 16, SLOT_LIGHT);
-            graphics.fill(x + 15, y, x + 16, y + 16, SLOT_LIGHT);
-            // 空槽时用橙色描边提示「这里可以装插件」
-            if (empty) {
-                graphics.fill(x, y, x + 16, y + 1, SLOT_HINT);
-                graphics.fill(x, y + 15, x + 16, y + 16, SLOT_HINT);
-                graphics.fill(x, y, x + 1, y + 16, SLOT_HINT);
-                graphics.fill(x + 15, y, x + 16, y + 16, SLOT_HINT);
-            }
+            int x = this.leftPos + slot.x - 1;
+            int y = this.topPos + slot.y - 1;
+            graphics.fill(x, y, x + 18, y + 1, SLOT_HINT);
+            graphics.fill(x, y + 17, x + 18, y + 18, SLOT_HINT);
+            graphics.fill(x, y, x + 1, y + 18, SLOT_HINT);
+            graphics.fill(x + 17, y, x + 18, y + 18, SLOT_HINT);
         }
     }
 }
