@@ -14,8 +14,8 @@ Minecraft   1.21.1
 许可证      MIT
 仓库        https://github.com/aszqb1125763/immersive-prospecting
 发布文件    immersive_prospecting-1.21.1-NeoForge-1.1.1.jar
-文件大小    203,657 字节
-SHA-256     0D8FB2105CEE69F26901E438316AEA9D333F422F09A46D64571CCAD3760FEB83
+文件大小    232,710 字节
+SHA-256     AD99264468E2ECDC4FB5CF6DB75B374AB3AD93EFD0A771B5A91F67F7FB39F799
 
 发布策略：CurseForge 此前从未上传，因此首发只上传 1.1.1 一个文件；
 v1.0.0 / v1.1.0 仅存在于 GitHub 开发历史，不作为 CurseForge 文件发布。
@@ -208,8 +208,8 @@ GitHub（正常版本流程）
 十一、文件校验
 --------------------------------------------------------------------
 immersive_prospecting-1.21.1-NeoForge-1.1.1.jar
-  size    203,657 bytes
-  sha256  0D8FB2105CEE69F26901E438316AEA9D333F422F09A46D64571CCAD3760FEB83
+  size    232,710 bytes
+  sha256  AD99264468E2ECDC4FB5CF6DB75B374AB3AD93EFD0A771B5A91F67F7FB39F799
   内容    29 个 class + icon.png + 6 张 GUI 贴图 + 14 张物品贴图 + 12 个配方 JSON + 中英语言文件
   无调试代码（临时验证探针已删除，jar 内无 AlphaProbe）
 ════════════════════════════════════════════════════════════════════
