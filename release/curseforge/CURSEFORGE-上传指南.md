@@ -1,7 +1,7 @@
 # CurseForge 首发指南（Immersive Prospecting 1.1.1）
 
 当前状态：GitHub 已有 v1.0.0 / v1.1.0 开发历史；CurseForge 从未上传任何文件。
-因此这次是【首发】，CurseForge 上只需要一个文件：`immersiveprospecting-1.1.1.jar`。
+因此这次是【首发】，CurseForge 上只需要一个文件：`immersive_prospecting-1.21.1-NeoForge-1.1.1.jar`。
 1.0.0 / 1.1.0 的材料已归档到 `_archive/`，不要上传，否则页面上会出现没人下载过的旧版本。
 
 ## 一、本目录文件
@@ -14,11 +14,11 @@
 | `curseforge-icon-400.png` | 项目头像，400×400（必填） |
 | `full-report-1.1.1-first-release.txt` | 内部完整技术报告（配方/数值/实测/发布清单），不用上传 |
 | `upload-curseforge.py` | 脚本上传（备用，见第四节） |
-| `immersiveprospecting-1.1.1.jar` | 要上传的发布文件本体（`build/libs` 同一份，不进 git） |
+| `immersive_prospecting-1.21.1-NeoForge-1.1.1.jar` | 要上传的发布文件本体（`build/libs/immersiveprospecting-1.1.1.jar` 按命名规范重命名，同一份内容，不进 git） |
 | `_archive/` | 未发布的 1.0.0 / 1.1.0 旧材料，仅供查阅 |
 
-发布文件本体在 `release/curseforge/immersiveprospecting-1.1.1.jar`
-（构建产物在 `build/libs/` 下同一份）：
+发布文件本体在 `release/curseforge/immersive_prospecting-1.21.1-NeoForge-1.1.1.jar`
+（`F:\IDEA\输出jar\` 下也放了一份同名的，方便直接拖拽上传）：
 
 - 大小 203,657 字节
 - SHA-256 `0D8FB2105CEE69F26901E438316AEA9D333F422F09A46D64571CCAD3760FEB83`
@@ -50,7 +50,7 @@ Summary 有 300 字符上限，上面这行是 236 字符，可以直接用。
 
 | 字段 | 值 |
 |---|---|
-| File | `immersiveprospecting-1.1.1.jar` |
+| File | `immersive_prospecting-1.21.1-NeoForge-1.1.1.jar` |
 | Display name | Immersive Prospecting 1.1.1 |
 | Release type | Release |
 | Game version | 1.21.1 |
@@ -70,17 +70,17 @@ Summary 有 300 字符上限，上面这行是 236 字符，可以直接用。
 ```powershell
 $env:CF_API_TOKEN = "<作者后台 API Token>"
 $py = "C:\Users\Administrator\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe"
-cd F:\IDEA\immersiveprospecting\build\libs
+cd F:\IDEA\输出jar
 
 # 先干跑核对元数据（不上传）
 & $py F:\IDEA\immersiveprospecting\release\curseforge\upload-curseforge.py `
   --project-id <项目ID> --token $env:CF_API_TOKEN `
-  --jar immersiveprospecting-1.1.1.jar --dry-run
+  --jar immersive_prospecting-1.21.1-NeoForge-1.1.1.jar --dry-run
 
 # 确认后正式上传
 & $py F:\IDEA\immersiveprospecting\release\curseforge\upload-curseforge.py `
   --project-id <项目ID> --token $env:CF_API_TOKEN `
-  --jar immersiveprospecting-1.1.1.jar
+  --jar immersive_prospecting-1.21.1-NeoForge-1.1.1.jar
 ```
 
 不传 `--display-name` 时脚本会从 jar 文件名自动推导为 `Immersive Prospecting 1.1.1`；

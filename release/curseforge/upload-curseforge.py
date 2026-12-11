@@ -31,19 +31,25 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 # jar 前缀 -> 页面上显示的模组名（`.title()` 拆不出复合词）
 NAME_OVERRIDES = {
     "immersiveprospecting": "Immersive Prospecting",
+    "immersive_prospecting": "Immersive Prospecting",
 }
 
 
 def derive_display_name(jar_path):
-    """immersiveprospecting-1.1.1.jar -> Immersive Prospecting 1.1.1"""
+    """immersive_prospecting-1.21.1-NeoForge-1.1.1.jar -> Immersive Prospecting 1.1.1
+
+    文件名里通常同时带 MC 版本和加载器，显示名只取最后一段版本号（x.y.z 开头的那段）。
+    """
     stem = os.path.splitext(os.path.basename(jar_path))[0]
     match = re.match(r"^(.+?)-([0-9][0-9A-Za-z.\-+]*)$", stem)
     if not match:
         return stem
-    package, version = match.group(1), match.group(2)
+    package, tail = match.group(1), match.group(2)
     name = NAME_OVERRIDES.get(package.lower())
     if name is None:
         name = package.replace("_", " ").replace("-", " ").title()
+    versions = re.search(r"(\d+\.\d+(?:\.\d+)?)((?:-[0-9A-Za-z]+)?)$", tail)
+    version = (versions.group(1) + versions.group(2)) if versions else tail
     return f"{name} {version}"
 
 

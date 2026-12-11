@@ -13,7 +13,7 @@ Minecraft   1.21.1
 硬前置      Immersive Engineering 12.4.2+（要求 [1.21.1-12.4.0,)）
 许可证      MIT
 仓库        https://github.com/aszqb1125763/immersive-prospecting
-发布文件    immersiveprospecting-1.1.1.jar
+发布文件    immersive_prospecting-1.21.1-NeoForge-1.1.1.jar
 文件大小    203,657 字节
 SHA-256     0D8FB2105CEE69F26901E438316AEA9D333F422F09A46D64571CCAD3760FEB83
 
@@ -196,7 +196,7 @@ IV      16         7.11 个/秒    ×12        49,152     768,000    138,240
 CurseForge（首发，只上传 1 个文件）
   [ ] Create Project：名称 / Summary / 分类 / MIT / 源码链接 / 头像
   [ ] Description：粘贴 release/curseforge/description.md
-  [ ] Upload File：immersiveprospecting-1.1.1.jar，Release，1.21.1 + NeoForge
+  [ ] Upload File：immersive_prospecting-1.21.1-NeoForge-1.1.1.jar，Release，1.21.1 + NeoForge
   [ ] Changelog：粘贴 release/curseforge/changelog-1.1.1.md（Markdown）
   [ ] 上传后检查依赖项自动解析出 Immersive Engineering
 
@@ -207,7 +207,7 @@ GitHub（正常版本流程）
 
 十一、文件校验
 --------------------------------------------------------------------
-immersiveprospecting-1.1.1.jar
+immersive_prospecting-1.21.1-NeoForge-1.1.1.jar
   size    203,657 bytes
   sha256  0D8FB2105CEE69F26901E438316AEA9D333F422F09A46D64571CCAD3760FEB83
   内容    29 个 class + icon.png + 6 张 GUI 贴图 + 14 张物品贴图 + 12 个配方 JSON + 中英语言文件
