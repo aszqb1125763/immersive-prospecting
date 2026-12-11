@@ -25,3 +25,6 @@ __pycache__/
 
 # AI 提示词草稿（本机工作文件，不进发布）
 PROMPT-*.md
+
+# CurseForge 上传文件（由 build 产出，不进仓库）
+release/curseforge/*.jar

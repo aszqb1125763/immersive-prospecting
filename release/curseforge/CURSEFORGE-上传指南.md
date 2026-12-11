@@ -14,9 +14,11 @@
 | `curseforge-icon-400.png` | 项目头像，400×400（必填） |
 | `full-report-1.1.1-first-release.txt` | 内部完整技术报告（配方/数值/实测/发布清单），不用上传 |
 | `upload-curseforge.py` | 脚本上传（备用，见第四节） |
+| `immersiveprospecting-1.1.1.jar` | 要上传的发布文件本体（`build/libs` 同一份，不进 git） |
 | `_archive/` | 未发布的 1.0.0 / 1.1.0 旧材料，仅供查阅 |
 
-发布文件本体在 `build/libs/immersiveprospecting-1.1.1.jar`：
+发布文件本体在 `release/curseforge/immersiveprospecting-1.1.1.jar`
+（构建产物在 `build/libs/` 下同一份）：
 
 - 大小 203,657 字节
 - SHA-256 `0D8FB2105CEE69F26901E438316AEA9D333F422F09A46D64571CCAD3760FEB83`
