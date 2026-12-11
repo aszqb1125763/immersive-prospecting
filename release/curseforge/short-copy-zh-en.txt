@@ -1,6 +1,17 @@
-【复制即用 · CurseForge / Modrinth 短版】
+【复制即用 · CurseForge 项目简介（Summary）与短版描述】
 
 ════════════════════════════════════════
+
+【一、Summary 单行（CurseForge Create Project 的 Summary 字段，限 300 字符）】
+
+Immersive Engineering addon: real ore-vein survey tools (core drill, vein scanner, vein map on actual IE vein geometry) plus a four-tier Bucket Wheel Excavator output upgrade line built through IE machines.
+
+（中文备选）
+沉浸工程附属：真实矿脉探矿工具（岩芯钻井机 / 矿脉扫描仪 / 真实矿脉分布图）+ 斗轮采矿机 4 级产出插件与 IE 机器流水线。
+
+════════════════════════════════════════
+
+【二、短版描述：中文】
 
 Immersive Prospecting — 沉浸工程探矿
 
@@ -10,13 +21,13 @@ Immersive Prospecting — 沉浸工程探矿
 ━━━ 探矿 ━━━
 
 ① 手持岩芯钻井机 —— 右键取芯，一次记录该点全部候选矿脉及权重（不随机抽样）
-② 矿脉扫描仪 —— 按住右键蓄力 2 秒，扫描 512 格内的矿脉
+② 矿脉扫描仪 —— 按住右键蓄力 2 秒，扫描 64–512 格内的矿脉
 ③ 真实矿脉地图 —— IE 真实矿脉圆（圆心 + 半径 + 已采次数），支持拖拽 / 缩放 / 搜索
-④ 原版地图式底图 —— 按原版地图算法采样的像素化地形
-⑤ 类别聚合列表 —— 按矿脉种类分组，展开看每一处
+④ 原版地图式底图 —— 按原版地图算法采样的像素化地形，只读已加载区块
+⑤ 类别聚合列表 —— 按矿脉种类分组，展开看每一处；选中同类高亮、其余淡化
 ⑥ 产出提示 —— 悬浮显示具体产出物品与概率
 ⑦ OP 传送 / 无 OP 光柱标记
-⑧ 矿脉不透明度滑块
+⑧ 矿脉不透明度滑块 —— 10%–100% 实时生效，10% 近乎透明只留地形
 
 ━━━ 挖掘机产出插件 ━━━
 
@@ -45,10 +56,11 @@ Minecraft 原版 —— 地图颜色算法与 MapColor 调色板
 参考思路自行实现，未复制代码或资源。
 
 【许可】MIT
+【源码】https://github.com/aszqb1125763/immersive-prospecting
 
 ════════════════════════════════════════
 
-【English short version】
+【三、短版描述：English】
 
 Immersive Prospecting — ore survey tools and excavator upgrades for Immersive Engineering
 
@@ -56,13 +68,13 @@ Two handheld survey devices, a map drawn on real vein geometry, and a four-tier 
 
 Survey:
 1) Handheld Core Drill — records every candidate vein under the block instead of picking one at random
-2) Vein Scanner — hold right-click for 2 seconds to survey veins within 512 blocks
+2) Vein Scanner — hold right-click for 2 seconds to survey veins within 64–512 blocks
 3) Real vein map — actual IE vein circles (centre, radius, depletion) with drag / zoom / search
-4) Vanilla-style terrain backdrop — sampled with the vanilla map algorithm
-5) Category list grouped by vein type, expandable per site
+4) Vanilla-style terrain backdrop — sampled with the vanilla map algorithm, loaded chunks only
+5) Category list grouped by vein type, expandable per site; same type highlights, others fade
 6) Yield tooltip with actual output items and probabilities
 7) OP teleport, or a coloured light beam for non-OP players
-8) Vein opacity slider
+8) Vein opacity slider — 10%–100% live, at 10% the veins are nearly transparent
 
 Excavator upgrades:
 1) Four tiers; right-click the excavator with an empty hand, one built-in slot, one tier at a time
@@ -79,3 +91,4 @@ Requirements: Minecraft 1.21.1, NeoForge 21.1+, Immersive Engineering 12.4.2+. I
 Credits: Immersive Engineering (BluSunrize, MIT) for the vein data API; vanilla Minecraft for the map colour algorithm and MapColor palette. Implemented from reference ideas, no code or assets copied.
 
 License: MIT
+Source: https://github.com/aszqb1125763/immersive-prospecting
